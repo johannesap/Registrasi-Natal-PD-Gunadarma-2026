@@ -1,7 +1,7 @@
 // One place for the event details shown on the opening page, the e-ticket and the WhatsApp message
 export const EVENT = {
   date: 'Sabtu, 12 Desember 2026',
-  time: '17:00 - 21:00 WIB',
+  time: '17:30 - 20:30 WIB',
   venue: 'GBI Lewi Mitra 10 Cibubur, Lantai 3',
   mapUrl: 'https://maps.app.goo.gl/Jtg3NaTJE4AZpC5e8',
   // Pin of that link (GBI Lewi Cibubur, Mitra 10 Lt3); Google's keyless embed takes coordinates, not the short link

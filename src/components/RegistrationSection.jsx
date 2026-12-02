@@ -896,7 +896,7 @@ export default function RegistrationSection() {
                   <span>Simpan Tiket Anda</span>
                 </div>
                 <p>
-                  Tekan tombol hijau di bawah untuk membuka WhatsApp, lalu kirim pesan tiket itu ke nomor Anda sendiri.
+                  Tekan tombol buka salinan tiket di WhatsApp di bawah, lalu kirim pesan tiket itu ke nomor Anda sendiri.
                   Anda juga bisa menyimpan tiket sebagai gambar (JPG) atau screenshot halaman ini. Tunjukkan QR Code di bawah di pintu masuk.
                 </p>
               </div>
@@ -988,7 +988,7 @@ export default function RegistrationSection() {
                     href={WHATSAPP_GROUP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3 rounded-xl font-semibold text-emerald-100 bg-emerald-900/50 border border-emerald-400/50 hover:bg-emerald-800/60 text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer transition-all"
+                    className="gold-btn w-full py-3 rounded-xl font-semibold text-neutral-950 text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Users className="w-4 h-4" />
                     <span>Gabung Grup WhatsApp Peserta</span>
