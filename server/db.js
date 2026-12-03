@@ -189,7 +189,7 @@ export async function countRegistrations() {
   return (await registrations()).countDocuments();
 }
 
-// Panitia accounts: { name, email, role: 'admin' | 'sekretariat', password: bcrypt hash } in `users`
+// Panitia accounts: { name, email, role: 'admin' | 'sekretariat' | 'pj_bus', password: bcrypt hash } in `users`
 const users = async () => (await getDb()).collection('users');
 
 // Account as sent to the browser: never the password hash

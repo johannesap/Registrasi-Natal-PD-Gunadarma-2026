@@ -14,6 +14,7 @@ const ADMIN_VIEWS = [
 const ROLE_LABELS = {
   admin: 'Admin (kelola akun)',
   sekretariat: 'Pendataan (kelola pendaftar)', // shown as Pendataan; the stored role stays 'sekretariat'
+  pj_bus: 'PJ Bus (absen bus)',
 };
 
 const EMPTY_FORM = { id: '', name: '', email: '', role: 'sekretariat', password: '' };

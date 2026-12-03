@@ -8,7 +8,7 @@ const AREAS = Object.keys(MEETING_POINTS).map((a) => ({ id: a, name: a }));
 
 // One list per group, for one departure:
 // - "Bersama" (Data Bus): grouped by meeting point; Berangkat and Pulang are ticked by hand here (onSetBus(row, leg)),
-//   separate from the door check-in on Data Peserta.
+//   separate from the door check-in on Data Peserta. Without onSetBus (Pendataan) they are shown but not clickable.
 // - "Pribadi" (Keberangkatan Pribadi): grouped by campus region, no bus columns.
 // Give each departure its own key, so switching menus starts on that menu's first group.
 export default function BusData({ registrations, departure = 'Bersama', onSetBus }) {
@@ -146,10 +146,11 @@ export default function BusData({ registrations, departure = 'Bersama', onSetBus
                         <button
                           type="button"
                           onClick={() => onSetBus(r, leg)}
+                          disabled={!onSetBus}
                           aria-pressed={done}
                           aria-label={`${label} ${r.fullName}: ${done ? 'sudah' : 'belum'}`}
                           title="Klik untuk mengubah"
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer disabled:pointer-events-none ${
                             done
                               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30'
                               : 'bg-neutral-800 text-gray-400 border border-white/10 hover:border-amber-400/30 hover:text-amber-200'

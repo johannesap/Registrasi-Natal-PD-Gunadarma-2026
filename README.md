@@ -4,7 +4,10 @@ Situs pendaftaran Natal Persekutuan Doa Universitas Gunadarma. Peserta mendaftar
 panitia membuka portal di `/#admin`.
 
 - **admin**: kelola akun panitia, Audit Log
-- **pendataan** (peran `sekretariat` di sistem): Data Peserta, Data Bus, Export PDF, Scan QR check-in
+- **pendataan** (peran `sekretariat` di sistem): Data Peserta, Data Bus, Export PDF, Scan QR check-in.
+  Hadir/hapus di Data Peserta; Data Bus hanya dilihat
+- **PJ Bus** (peran `pj_bus`): menu yang sama, tapi hanya bisa mengisi Berangkat/Pulang di Data Bus;
+  Data Peserta dan Keberangkatan Pribadi hanya dilihat
 
 React + Vite (tampilan), Express (API, `server/`), MongoDB Atlas (data), di-deploy ke Vercel.
 
@@ -33,7 +36,7 @@ React + Vite (tampilan), Express (API, `server/`), MongoDB Atlas (data), di-depl
 | `npm run lint` | Cek kode |
 | `npm run build` | Build untuk production |
 | `npm start` | Server production di luar Vercel (Hostinger, VPS): situs dari `dist/` + API, port `PORT` (bawaan 3000) |
-| `npm run set-admin -- <username> <email> <admin\|sekretariat>` | Buat akun, atau reset password-nya |
+| `npm run set-admin -- <username> <email> <admin\|sekretariat\|pj_bus>` | Buat akun, atau reset password-nya |
 | `npm run backup` | Salin database live ke `backups/` (Atlas gratis tidak punya backup). Butuh `LIVE_MONGODB_URI` di `.env`. Filenya berisi data pribadi: jangan dibagikan |
 | `npm run restore -- backups/<file>.json` | Kembalikan data yang terhapus dari file backup; data yang masih ada tidak diubah |
 

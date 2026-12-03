@@ -74,11 +74,13 @@ export default function AdminPortal({ onBackToHome }) {
   const [view, setView] = useState('dashboard'); // 'dashboard' | 'bus' | 'pribadi'
   const [printJob, setPrintJob] = useState(null); // { at, rows } while the "Export PDF" print dialog is open
 
-  // admin only manages accounts; sekretariat gets the registrations dashboard
+  // admin only manages accounts; sekretariat (Pendataan) and pj_bus get the registrations dashboard.
+  // Pendataan checks in and deletes on Data Peserta; PJ Bus only ticks the bus on Data Bus.
   const role = isAuthenticated ? currentRole() : null;
+  const isPendataan = role === 'sekretariat';
 
   useEffect(() => {
-    if (role === 'sekretariat') {
+    if (role === 'sekretariat' || role === 'pj_bus') {
       loadData();
     }
   }, [role]);
@@ -426,7 +428,7 @@ export default function AdminPortal({ onBackToHome }) {
               key={view}
               registrations={registrations}
               departure={view === 'bus' ? 'Bersama' : 'Pribadi'}
-              onSetBus={handleSetBus}
+              onSetBus={role === 'pj_bus' ? handleSetBus : null}
             />
           ) : (
             <>
@@ -449,14 +451,16 @@ export default function AdminPortal({ onBackToHome }) {
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
             {/* Door check-in by camera */}
-            <button
-              onClick={() => setShowScanner(true)}
-              type="button"
-              className="gold-btn w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-neutral-950 text-xs font-semibold tracking-wider uppercase cursor-pointer"
-            >
-              <ScanLine className="w-4 h-4" />
-              <span>Scan QR Check-In</span>
-            </button>
+            {isPendataan && (
+              <button
+                onClick={() => setShowScanner(true)}
+                type="button"
+                className="gold-btn w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-neutral-950 text-xs font-semibold tracking-wider uppercase cursor-pointer"
+              >
+                <ScanLine className="w-4 h-4" />
+                <span>Scan QR Check-In</span>
+              </button>
+            )}
 
             {/* Live Refresh Button */}
             <button
@@ -754,7 +758,8 @@ export default function AdminPortal({ onBackToHome }) {
                         <button
                           type="button"
                           onClick={() => handleToggleCheckIn(row)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                          disabled={!isPendataan}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer disabled:pointer-events-none ${
                             row.isCheckedIn
                               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30'
                               : 'bg-neutral-800 text-gray-400 border border-white/10 hover:border-amber-400/30 hover:text-amber-200'
@@ -787,14 +792,16 @@ export default function AdminPortal({ onBackToHome }) {
                           </button>
 
                           {/* Delete Entry */}
-                          <button
-                            type="button"
-                            onClick={() => setDeleteConfirmId(row.ticketId)}
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer"
-                            title="Hapus Data Peserta"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {isPendataan && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirmId(row.ticketId)}
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer"
+                              title="Hapus Data Peserta"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -921,21 +928,23 @@ export default function AdminPortal({ onBackToHome }) {
               </div>
 
               <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleToggleCheckIn(selectedParticipant)}
-                  className={`flex-1 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase transition-colors cursor-pointer ${
-                    selectedParticipant.isCheckedIn
-                      ? 'bg-neutral-800 text-gray-300 hover:bg-neutral-700'
-                      : 'bg-emerald-500 text-neutral-950 hover:bg-emerald-400'
-                  }`}
-                >
-                  {selectedParticipant.isCheckedIn ? 'Batalkan Check-In' : 'Tandai Hadir (Check-In)'}
-                </button>
+                {isPendataan && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleCheckIn(selectedParticipant)}
+                    className={`flex-1 py-2.5 rounded-xl font-semibold text-xs tracking-wider uppercase transition-colors cursor-pointer ${
+                      selectedParticipant.isCheckedIn
+                        ? 'bg-neutral-800 text-gray-300 hover:bg-neutral-700'
+                        : 'bg-emerald-500 text-neutral-950 hover:bg-emerald-400'
+                    }`}
+                  >
+                    {selectedParticipant.isCheckedIn ? 'Batalkan Check-In' : 'Tandai Hadir (Check-In)'}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedParticipant(null)}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs cursor-pointer"
+                  className={`${isPendataan ? '' : 'flex-1 '}px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs cursor-pointer`}
                 >
                   Tutup
                 </button>

@@ -93,7 +93,7 @@ export const deleteRegistration = async (ticketId) => {
   await apiFetch(`/registrations/${encodeURIComponent(ticketId)}`, { method: 'DELETE' });
 };
 
-// Role from the token ('admin' | 'sekretariat'), only to pick the screen; the server checks it on every request
+// Role from the token ('admin' | 'sekretariat' | 'pj_bus'), only to pick the screen; the server checks it on every request
 export const currentRole = () => {
   try {
     const payload = readToken().split('.')[0];

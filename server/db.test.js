@@ -259,9 +259,19 @@ test('the audit log records logins and check-ins; only admin can read it', { ski
   assert.equal(logs.find((l) => l.user === 'tes-sek' && l.action === 'LOGIN').ip, TEST_IP);
 });
 
-test('bus attendance (berangkat, pulang) is ticked by hand, apart from the door check-in', { skip }, async () => {
+test('PJ Bus only views Data Peserta: no check-in, no delete', { skip }, async () => {
+  await makeUser('tes-pjbus', 'pj_bus');
+  const pj = await loginToken('tes-pjbus');
+  assert.equal((await authed('/registrations', pj)).status, 200);
+  assert.equal((await authed(`/registrations/${ticketId}/checkin`, pj, 'PATCH', { checkedIn: true })).status, 403);
+  assert.equal((await authed(`/registrations/${ticketId}`, pj, 'DELETE')).status, 403);
+  assert.equal((await authed('/users', pj)).status, 403);
+});
+
+test('bus attendance (berangkat, pulang) is ticked by hand by PJ Bus, apart from the door check-in', { skip }, async () => {
   const sek = await loginToken('tes-sek');
-  const bus = (body, id = ticketId, token = sek) => authed(`/registrations/${id}/bus`, token, 'PATCH', body);
+  const pj = await loginToken('tes-pjbus');
+  const bus = (body, id = ticketId, token = pj) => authed(`/registrations/${id}/bus`, token, 'PATCH', body);
   await authed(`/registrations/${ticketId}/checkin`, sek, 'PATCH', { checkedIn: false });
 
   const went = (await (await bus({ leg: 'berangkat', value: true })).json()).data;
@@ -274,6 +284,7 @@ test('bus attendance (berangkat, pulang) is ticked by hand, apart from the door 
   assert.equal((await bus({ leg: 'naik', value: true })).status, 422);
   assert.equal((await bus({ leg: 'berangkat', value: 'ya' })).status, 422);
   assert.equal((await bus({ leg: 'berangkat', value: true }, ticketId, await loginToken('tes-adm'))).status, 403);
+  assert.equal((await bus({ leg: 'berangkat', value: true }, ticketId, sek)).status, 403, 'Pendataan only views Data Bus');
 
   const pribadi = (await (await register({ ...person, whatsapp: '081299990006', departure: 'Pribadi' })).json()).data;
   const status = (await bus({ leg: 'berangkat', value: true }, pribadi.ticketId)).status;

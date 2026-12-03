@@ -64,8 +64,9 @@ const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 const sign = (payload) =>
   crypto.createHmac('sha256', process.env.ADMIN_TOKEN_SECRET).update(payload).digest('base64url');
 
-// admin: manages accounts only. sekretariat: manages registrations only.
-const ROLES = ['admin', 'sekretariat'];
+// admin: manages accounts only. sekretariat (Pendataan): door check-in and deleting on Data Peserta.
+// pj_bus (PJ Bus): bus attendance on Data Bus. Both see all registrations.
+const ROLES = ['admin', 'sekretariat', 'pj_bus'];
 
 function issueToken(user) {
   // r only tells the browser which screen to show; the server re-reads the role from the database
@@ -108,6 +109,8 @@ const requireRole = (...roles) => async (req, res, next) => {
 };
 
 const sekretariatOnly = requireRole('sekretariat');
+const pjBusOnly = requireRole('pj_bus');
+const dataRoles = requireRole('sekretariat', 'pj_bus');
 const adminOnly = requireRole('admin');
 const anyRole = requireRole(...ROLES);
 
@@ -131,7 +134,7 @@ router.get('/health', async (req, res) => {
 // ==========================================
 
 // GET /api/registrations - all participants (admin)
-router.get('/registrations', sekretariatOnly, async (req, res) => {
+router.get('/registrations', dataRoles, async (req, res) => {
   const list = await listRegistrations();
   res.json({ success: true, total: list.length, data: list });
 });
@@ -328,8 +331,8 @@ router.patch('/registrations/:ticketId/checkin', sekretariatOnly, async (req, re
 });
 
 // PATCH /api/registrations/:ticketId/bus  body: { leg: 'berangkat' | 'pulang', value: true|false }
-// Bus attendance on Data Bus, ticked by hand per leg; never touches the door check-in
-router.patch('/registrations/:ticketId/bus', sekretariatOnly, async (req, res) => {
+// Bus attendance on Data Bus, ticked by hand per leg by PJ Bus; never touches the door check-in
+router.patch('/registrations/:ticketId/bus', pjBusOnly, async (req, res) => {
   const { leg, value } = req.body || {};
   if (!['berangkat', 'pulang'].includes(leg) || typeof value !== 'boolean') {
     return res.status(422).json({ success: false, message: 'leg harus berangkat atau pulang, value true atau false.' });
@@ -481,7 +484,7 @@ function readUser(body, creating) {
     return { error: 'Username 3–40 karakter: huruf kecil, angka, titik, minus, atau garis bawah.' };
   }
   if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Format email tidak valid.' };
-  if (!ROLES.includes(role)) return { error: 'Peran harus admin atau pendataan.' };
+  if (!ROLES.includes(role)) return { error: 'Peran harus admin, pendataan atau PJ Bus.' };
   // Required when creating; when editing only checked if a new one was typed
   const problem = (creating || password) && passwordProblem(password, name);
   if (problem) return { error: problem };

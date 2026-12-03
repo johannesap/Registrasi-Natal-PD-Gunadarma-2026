@@ -1,4 +1,4 @@
-// Create or reset a panitia login (e.g. to recover the admin): npm run set-admin -- <username> <email> <admin|sekretariat>
+// Create or reset a panitia login (e.g. to recover the admin): npm run set-admin -- <username> <email> <admin|sekretariat|pj_bus>
 // Uses MONGODB_URI / MONGODB_DATABASE from .env. Password: ADMIN_PASSWORD, or a new random one printed once.
 import 'dotenv/config';
 import crypto from 'node:crypto';
@@ -6,8 +6,8 @@ import bcrypt from 'bcryptjs';
 import { upsertAdminUser, closeDb } from './db.js';
 
 const [name, email, role] = process.argv.slice(2);
-if (!name || !email || !['admin', 'sekretariat'].includes(role)) {
-  console.error('Pakai: npm run set-admin -- <username> <email> <admin|sekretariat>');
+if (!name || !email || !['admin', 'sekretariat', 'pj_bus'].includes(role)) {
+  console.error('Pakai: npm run set-admin -- <username> <email> <admin|sekretariat|pj_bus>');
   process.exit(1);
 }
 
