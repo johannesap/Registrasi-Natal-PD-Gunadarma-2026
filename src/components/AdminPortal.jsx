@@ -35,8 +35,8 @@ import {
   loginAdmin,
   logoutAdmin,
 } from '../utils/storage';
-import { REGIONS, regionName } from '../utils/regions';
-import { AFFILIATION_LABELS, withAffiliation } from '../utils/event';
+import { CAMPUS_REGIONS, regionName } from '../utils/regions';
+import { AFFILIATION_LABELS, ALUMNI_STATUS, withAffiliation } from '../utils/event';
 import { intlPhone } from '../utils/phone';
 import AccountManager from './AccountManager';
 import ChangePasswordDialog from './ChangePasswordDialog';
@@ -44,6 +44,15 @@ import CheckInScanner from './CheckInScanner';
 import BusData from './BusData';
 import ParticipantPdf from './ParticipantPdf';
 import PanelSidebar from './PanelSidebar';
+
+// The region filter also picks these statuses (value = stored status, then its label); campus regions match region
+const STATUS_FILTERS = [
+  [ALUMNI_STATUS, 'Alumni'],
+  ['Media Partner', 'Media Partner'],
+  ['Organisasi Mahasiswa', 'Organisasi Mahasiswa'],
+  ['Undangan (Gereja dan Kampus Lain)', 'Undangan (Gereja dan Kampus Lain)'],
+  ['Umum (di luar Gunadarma)', 'Umum'],
+];
 
 const SEKRETARIAT_VIEWS = [
   { id: 'dashboard', label: 'Data Peserta', icon: Users },
@@ -216,11 +225,7 @@ export default function AdminPortal({ onBackToHome }) {
         item.mentorName?.toLowerCase().includes(q) ||
         item.faculty?.toLowerCase().includes(q);
 
-      // "Alumni / Tamu" = everyone who is not a Gunadarma student: they are saved with region '-' (old data: 'alumni_tamu')
-      const matchRegion =
-        selectedRegion === 'all' ||
-        item.region === selectedRegion ||
-        (selectedRegion === 'alumni_tamu' && item.region === '-');
+      const matchRegion = selectedRegion === 'all' || item.region === selectedRegion || item.status === selectedRegion;
 
       // Alumni / Pengurus and Tamu are neither "Sudah" nor "Belum"
       const matchKomsel =
@@ -581,9 +586,14 @@ export default function AdminPortal({ onBackToHome }) {
                 <option value="all" className="bg-neutral-900 text-white">
                   Semua Region
                 </option>
-                {REGIONS.map((r) => (
+                {CAMPUS_REGIONS.map((r) => (
                   <option key={r.id} value={r.id} className="bg-neutral-900 text-white">
                     {r.name}
+                  </option>
+                ))}
+                {STATUS_FILTERS.map(([value, label]) => (
+                  <option key={value} value={value} className="bg-neutral-900 text-white">
+                    {label}
                   </option>
                 ))}
               </select>

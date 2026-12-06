@@ -6,8 +6,8 @@ export const REGIONS = [
   { id: 'cengkareng', name: 'Cengkareng' },
   { id: 'salemba', name: 'Salemba' },
   { id: 'simatupang', name: 'TB Simatupang' },
-  // Not pickable in the form (alumni and guests pick it as their Status and get region '-'); old data has it, and the
-  // panitia filter uses it for everyone without a campus region
+  // Not pickable in the form (non-students pick their Status and get region '-'); old data has it, and
+  // Keberangkatan Pribadi groups everyone without a campus region under it
   { id: 'alumni_tamu', name: 'Alumni / Tamu' },
 ];
 
