@@ -36,7 +36,7 @@ import {
   logoutAdmin,
 } from '../utils/storage';
 import { CAMPUS_REGIONS, regionName } from '../utils/regions';
-import { AFFILIATION_LABELS, ALUMNI_STATUS, withAffiliation } from '../utils/event';
+import { AFFILIATION_LABELS, ALUMNI_STATUS, STUDENT_STATUS, withAffiliation } from '../utils/event';
 import { intlPhone } from '../utils/phone';
 import AccountManager from './AccountManager';
 import ChangePasswordDialog from './ChangePasswordDialog';
@@ -45,7 +45,7 @@ import BusData from './BusData';
 import ParticipantPdf from './ParticipantPdf';
 import PanelSidebar from './PanelSidebar';
 
-// The region filter also picks these statuses (value = stored status, then its label); campus regions match region
+// The region filter also picks these statuses (value = stored status, then its label)
 const STATUS_FILTERS = [
   [ALUMNI_STATUS, 'Alumni'],
   ['Media Partner', 'Media Partner'],
@@ -225,7 +225,11 @@ export default function AdminPortal({ onBackToHome }) {
         item.mentorName?.toLowerCase().includes(q) ||
         item.faculty?.toLowerCase().includes(q);
 
-      const matchRegion = selectedRegion === 'all' || item.region === selectedRegion || item.status === selectedRegion;
+      // Campus regions list students only; alumni (who also give a region) show under Alumni only
+      const matchRegion =
+        selectedRegion === 'all' ||
+        item.status === selectedRegion ||
+        (item.status === STUDENT_STATUS && item.region === selectedRegion);
 
       // Alumni / Pengurus and Tamu are neither "Sudah" nor "Belum"
       const matchKomsel =
