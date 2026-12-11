@@ -26,6 +26,8 @@ import {
   addRegistration,
   setCheckIn,
   setBusAttendance,
+  listFullAreas,
+  setAreaFull,
   deleteRegistration,
   countRegistrations,
   findAdminUser,
@@ -266,6 +268,11 @@ router.post('/register', async (req, res) => {
     });
   }
 
+  // After the check above, so someone already registered there still gets their ticket back
+  if (departure === 'Bersama' && (await listFullAreas()).includes(departureArea)) {
+    return fail(`Bus dari ${departureArea} sudah penuh. Pilih titik kumpul lain atau berangkat Pribadi.`);
+  }
+
   // Auto hyphen logic for Komsel if belum memiliki
   const isBelumPunya = komselStatus.toLowerCase().includes('belum memiliki');
   const mentorName = isBelumPunya ? '-' : str(body.mentorName) || '-';
@@ -346,6 +353,23 @@ router.patch('/registrations/:ticketId/bus', pjBusOnly, async (req, res) => {
   await audit(req, req.user.name, action, 'peserta', `${item.ticketId} — ${item.fullName} (${item.departureArea})`);
 
   res.json({ success: true, data: item });
+});
+
+// GET /api/bus-full - meeting points whose bus is full; public, so the form can mark them
+router.get('/bus-full', async (req, res) => {
+  res.json({ success: true, data: await listFullAreas() });
+});
+
+// PATCH /api/bus-full/:area  body: { full: true|false } - PJ Bus marks a meeting point's bus full or open again
+router.patch('/bus-full/:area', pjBusOnly, async (req, res) => {
+  const { area } = req.params;
+  const full = req.body?.full;
+  if (!MEETING_POINTS[area] || typeof full !== 'boolean') {
+    return res.status(422).json({ success: false, message: 'Area tidak dikenal, atau full bukan true/false.' });
+  }
+  const data = await setAreaFull(area, full);
+  await audit(req, req.user.name, full ? 'BUS PENUH' : 'BUS DIBUKA', 'bus', area);
+  res.json({ success: true, data });
 });
 
 // DELETE /api/registrations/:ticketId

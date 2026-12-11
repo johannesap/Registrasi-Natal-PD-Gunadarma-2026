@@ -30,6 +30,8 @@ import {
   deleteRegistration,
   setCheckIn,
   setBusAttendance,
+  fetchFullAreas,
+  setAreaFull,
   isAdminAuthenticated,
   currentRole,
   loginAdmin,
@@ -70,6 +72,7 @@ export default function AdminPortal({ onBackToHome }) {
 
   // Dashboard Data State
   const [registrations, setRegistrations] = useState([]);
+  const [fullAreas, setFullAreas] = useState([]); // meeting points whose bus is full
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [selectedKomselFilter, setSelectedKomselFilter] = useState('Semua');
@@ -97,7 +100,9 @@ export default function AdminPortal({ onBackToHome }) {
   const loadData = async () => {
     setIsLoadingData(true);
     try {
-      setRegistrations(await fetchRegistrations());
+      const [list, full] = await Promise.all([fetchRegistrations(), fetchFullAreas()]);
+      setRegistrations(list);
+      setFullAreas(full);
     } catch (err) {
       handleActionError(err);
     } finally {
@@ -156,6 +161,15 @@ export default function AdminPortal({ onBackToHome }) {
     try {
       const updated = await setBusAttendance(row.ticketId, leg, !(leg === 'berangkat' ? row.busDeparted : row.busReturned));
       setRegistrations((list) => list.map((r) => (r.ticketId === updated.ticketId ? updated : r)));
+    } catch (err) {
+      handleActionError(err);
+    }
+  };
+
+  // PJ Bus: mark a meeting point's bus full (the registration form then shows it as FULL) or open again
+  const handleSetFull = async (area, full) => {
+    try {
+      setFullAreas(await setAreaFull(area, full));
     } catch (err) {
       handleActionError(err);
     }
@@ -438,6 +452,8 @@ export default function AdminPortal({ onBackToHome }) {
               registrations={registrations}
               departure={view === 'bus' ? 'Bersama' : 'Pribadi'}
               onSetBus={role === 'pj_bus' ? handleSetBus : null}
+              fullAreas={fullAreas}
+              onSetFull={role === 'pj_bus' ? handleSetFull : null}
             />
           ) : (
             <>

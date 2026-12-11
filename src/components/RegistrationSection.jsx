@@ -25,7 +25,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { addRegistration } from '../utils/storage';
+import { addRegistration, fetchFullAreas } from '../utils/storage';
 import { downloadTicketJpg } from '../utils/ticketImage';
 import { CAMPUS_REGIONS, regionName as getRegionName } from '../utils/regions';
 import {
@@ -254,6 +254,12 @@ export default function RegistrationSection() {
     departure: '',
     departureArea: '-',
   });
+
+  // Meeting points whose bus is full: shown as FULL and not pickable (the server refuses them too)
+  const [fullAreas, setFullAreas] = useState([]);
+  useEffect(() => {
+    fetchFullAreas().then(setFullAreas, () => {}); // unreachable: the server still checks on submit
+  }, []);
 
   // The saved registration as the server returned it (null until submitted)
   const [registered, setRegistered] = useState(null);
@@ -746,8 +752,8 @@ export default function RegistrationSection() {
                           Pilih area titik kumpul
                         </option>
                         {Object.keys(MEETING_POINTS).map((area) => (
-                          <option key={area} value={area} className="bg-neutral-900 text-gray-100">
-                            {area}
+                          <option key={area} value={area} disabled={fullAreas.includes(area)} className="bg-neutral-900 text-gray-100">
+                            {fullAreas.includes(area) ? `${area} (FULL)` : area}
                           </option>
                         ))}
                       </>

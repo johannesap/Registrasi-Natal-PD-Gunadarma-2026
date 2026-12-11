@@ -11,7 +11,8 @@ const AREAS = Object.keys(MEETING_POINTS).map((a) => ({ id: a, name: a }));
 //   separate from the door check-in on Data Peserta. Without onSetBus (Pendataan) they are shown but not clickable.
 // - "Pribadi" (Keberangkatan Pribadi): grouped by campus region, no bus columns.
 // Give each departure its own key, so switching menus starts on that menu's first group.
-export default function BusData({ registrations, departure = 'Bersama', onSetBus }) {
+// fullAreas: meeting points whose bus is full; onSetFull(area, full) (PJ Bus only) marks one full or open again.
+export default function BusData({ registrations, departure = 'Bersama', onSetBus, fullAreas = [], onSetFull }) {
   const bus = departure === 'Bersama';
   const groups = bus ? AREAS : REGIONS;
   // Everyone without a campus region ('-'; old data 'alumni_tamu') falls under "Alumni / Tamu", like the Data Peserta filter
@@ -20,6 +21,7 @@ export default function BusData({ registrations, departure = 'Bersama', onSetBus
   const areaName = groups.find((g) => g.id === area).name;
   const riders = registrations.filter((r) => r.departure === departure);
   const inArea = riders.filter((r) => groupOf(r) === area);
+  const isFull = bus && fullAreas.includes(area);
 
   return (
     <div className="space-y-6">
@@ -56,7 +58,10 @@ export default function BusData({ registrations, departure = 'Bersama', onSetBus
                 <Icon className={`w-4 h-4 shrink-0 ${on ? 'text-amber-300' : 'text-emerald-400'}`} />
               </div>
               <div className="text-2xl sm:text-4xl font-extrabold font-mono text-white">{count}</div>
-              <span className="text-[10px] text-gray-400 mt-1 block">Peserta</span>
+              <span className="text-[10px] text-gray-400 mt-1 block">
+                Peserta
+                {bus && fullAreas.includes(a) && <strong className="text-rose-300"> • BUS PENUH</strong>}
+              </span>
             </button>
           );
         })}
@@ -64,7 +69,30 @@ export default function BusData({ registrations, departure = 'Bersama', onSetBus
 
       <div className="glass-panel rounded-2xl overflow-hidden border border-amber-400/20">
         <div className="p-4 sm:p-5 border-b border-white/10">
-          <h2 className="font-['Cinzel'] font-bold text-lg text-white">{bus ? `Titik Kumpul ${areaName}` : areaName}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-['Cinzel'] font-bold text-lg text-white">
+              {bus ? `Titik Kumpul ${areaName}` : areaName}
+              {isFull && (
+                <span className="ml-2 align-middle px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                  BUS PENUH
+                </span>
+              )}
+            </h2>
+            {/* PJ Bus only; a full meeting point shows as FULL on the registration form and takes no new sign-ups */}
+            {bus && onSetFull && (
+              <button
+                type="button"
+                onClick={() => onSetFull(area, !isFull)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer border ${
+                  isFull
+                    ? 'bg-emerald-600/30 border-emerald-400/40 text-emerald-200 hover:bg-emerald-600/50'
+                    : 'bg-rose-600/30 border-rose-400/40 text-rose-200 hover:bg-rose-600/50'
+                }`}
+              >
+                {isFull ? 'Buka Lagi (Bus Tersedia)' : 'Tandai Bus Penuh'}
+              </button>
+            )}
+          </div>
           {bus ? (
             <>
               <p className="text-[11px] text-gray-400 flex items-start gap-1.5 mt-1">

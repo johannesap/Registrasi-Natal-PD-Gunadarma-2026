@@ -292,6 +292,28 @@ test('bus attendance (berangkat, pulang) is ticked by hand by PJ Bus, apart from
   assert.equal(status, 404, 'Pribadi participants do not ride the bus');
 });
 
+test('PJ Bus marks a meeting point full: new Bersama sign-ups there are refused, existing ones keep their ticket', { skip }, async () => {
+  const pj = await loginToken('tes-pjbus');
+  const full = (area, value, token = pj) => authed(`/bus-full/${area}`, token, 'PATCH', { full: value });
+  const ip = `${TEST_IP}-penuh`;
+
+  assert.equal((await full('Depok', true, await loginToken('tes-sek'))).status, 403, 'Pendataan cannot');
+  assert.equal((await full('Bogor', true)).status, 422);
+  try {
+    assert.ok((await (await full('Depok', true)).json()).data.includes('Depok'));
+    assert.ok((await (await fetch(`${base}/bus-full`)).json()).data.includes('Depok'), 'public list');
+
+    assert.equal((await register({ ...person, whatsapp: '081299990008' }, ip)).status, 422);
+    assert.equal((await register({ ...person, whatsapp: '081299990008', departure: 'Pribadi' }, ip)).status, 201);
+    assert.equal((await (await register(person, ip)).json()).data.ticketId, ticketId, 'already registered: ticket back');
+  } finally {
+    const reopened = (await (await full('Depok', false)).json()).data;
+    assert.ok(!reopened.includes('Depok'));
+    const pribadi = (await (await register({ ...person, whatsapp: '081299990008', departure: 'Pribadi' }, ip)).json()).data;
+    await deleteRegistration(pribadi.ticketId);
+  }
+});
+
 test('admin creates, edits and deletes accounts; changes apply at once', { skip }, async () => {
   const adm = await loginToken('tes-adm');
   const account = { name: 'tes-baru', email: 'tes-baru@example.com', role: 'sekretariat', password: 'password-baru-1' };

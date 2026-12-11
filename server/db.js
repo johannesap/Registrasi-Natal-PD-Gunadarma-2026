@@ -153,13 +153,29 @@ export async function setBusAttendance(ticketId, leg, value) {
   return doc ? toFrontend(doc) : null;
 }
 
+// Meeting points whose bus is full (['Depok', ...]), kept in one `settings` document; PJ Bus sets them
+const settings = async () => (await getDb()).collection('settings');
+
+export async function listFullAreas() {
+  return (await (await settings()).findOne({ _id: 'bus' }))?.full_areas || [];
+}
+
+export async function setAreaFull(area, full) {
+  await (await settings()).updateOne(
+    { _id: 'bus' },
+    full ? { $addToSet: { full_areas: area } } : { $pull: { full_areas: area } },
+    { upsert: true }
+  );
+  return listFullAreas();
+}
+
 // The deleted registration (so the audit log can name it), or null when there was none
 export async function deleteRegistration(ticketId) {
   const doc = await (await registrations()).findOneAndDelete({ ticket_id: ticketId.trim().toUpperCase() });
   return doc ? toFrontend(doc) : null;
 }
 
-// Audit log: who did what, when, from where: { at, user, action, entity: 'pengguna' | 'peserta', detail, ip }
+// Audit log: who did what, when, from where: { at, user, action, entity: 'pengguna' | 'peserta' | 'bus', detail, ip }
 const auditLogs = async () => (await getDb()).collection('audit_logs');
 
 // Never fails the action it records: a lost log line beats a door check-in that errors

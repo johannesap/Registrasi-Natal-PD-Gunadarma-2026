@@ -89,6 +89,13 @@ export const setBusAttendance = async (ticketId, leg, value) =>
     })
   ).data;
 
+// Meeting points whose bus is full (public; the form marks them FULL)
+export const fetchFullAreas = async () => (await apiFetch('/bus-full')).data;
+
+// PJ Bus: mark a meeting point's bus full or open again; returns the new list of full areas
+export const setAreaFull = async (area, full) =>
+  (await apiFetch(`/bus-full/${encodeURIComponent(area)}`, { method: 'PATCH', body: { full } })).data;
+
 export const deleteRegistration = async (ticketId) => {
   await apiFetch(`/registrations/${encodeURIComponent(ticketId)}`, { method: 'DELETE' });
 };
