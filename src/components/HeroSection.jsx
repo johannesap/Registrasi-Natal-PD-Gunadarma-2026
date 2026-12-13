@@ -1,22 +1,11 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Clock, MapPin } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
 import ChristmasStar from './ChristmasStar';
 import TreeSilhouette from './TreeSilhouette';
-import { EVENT } from '../utils/event';
 
-export default function HeroSection({ onStartRegistration }) {
-  const [isLightSweeping, setIsLightSweeping] = useState(false);
-
-  const handleStartRegistration = () => {
-    setIsLightSweeping(true);
-    setTimeout(() => {
-      onStartRegistration();
-      setTimeout(() => setIsLightSweeping(false), 800);
-    }, 450);
-  };
-
-  // Short laptop screens (max-height 920px) get tighter gaps, so the button stays on screen with the logo pill above
+// The event is over: a thank-you and a teaser for next year, no registration button or event details.
+// The 2026 version is in git history (before this change), to bring back for the next registration.
+export default function HeroSection() {
   return (
     <section className="relative min-h-screen w-full flex flex-col items-center justify-between px-4 sm:px-6 pt-24 sm:pt-28 lg:[@media(max-height:920px)]:pt-20 pb-8 overflow-hidden select-none">
       {/* Cinematic Center Radiant Warm Aura (GPU Optimized) */}
@@ -34,19 +23,6 @@ export default function HeroSection({ onStartRegistration }) {
 
       {/* Christmas Tree Silhouette Backdrop */}
       <TreeSilhouette />
-
-      {/* Light Sweep Cinematic Transition Overlay */}
-      <AnimatePresence>
-        {isLightSweeping && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: [0, 0.95, 0], scale: [0.8, 1.3, 1.8] }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: 'easeInOut' }}
-            className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-radial from-amber-100 via-amber-300/40 to-transparent transform-gpu"
-          />
-        )}
-      </AnimatePresence>
 
       {/* Main Center Content Container */}
       <div className="flex-1 flex flex-col items-center justify-center max-w-5xl mx-auto text-center w-full z-20 my-auto">
@@ -66,18 +42,7 @@ export default function HeroSection({ onStartRegistration }) {
           <img src="/logo-pd.png" alt="Logo Persekutuan Doa Universitas Gunadarma" className="h-9 sm:h-11 w-auto" />
         </motion.div>
 
-        {/* 3. Event line: no pill, the same gold Cinzel as "NATAL 2026" below, kept small */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-2 sm:mb-3 text-base sm:text-xl md:text-2xl xl:text-3xl font-['Cinzel'] font-bold tracking-[0.25em] uppercase text-gold-gradient transform-gpu"
-          style={{ willChange: 'transform, opacity', textShadow: '0 0 12px rgba(255, 239, 210, 0.3)' }}
-        >
-          Ibadah dan Perayaan
-        </motion.div>
-
-        {/* 3. "NATAL" - Largest text with GPU-accelerated smooth scale + opacity */}
+        {/* 3. Thank-you: the largest text */}
         <motion.div
           initial={{
             opacity: 0,
@@ -98,13 +63,13 @@ export default function HeroSection({ onStartRegistration }) {
           style={{ willChange: 'transform, opacity' }}
         >
           <h1
-            className="text-5xl sm:text-7xl md:text-8xl xl:text-[10rem] xl:[@media(max-height:820px)]:text-8xl font-extrabold tracking-wide sm:tracking-wider font-['Cinzel'] leading-none text-gold-gradient uppercase py-1 select-none whitespace-nowrap"
+            className="text-3xl sm:text-5xl md:text-6xl xl:text-7xl font-extrabold tracking-wide font-['Cinzel'] leading-tight text-gold-gradient py-1 select-none text-balance"
             style={{
               textShadow:
                 '0 0 20px rgba(255, 239, 210, 0.35), 0 0 50px rgba(198, 180, 159, 0.2)',
             }}
           >
-            NATAL 2026
+            Terima Kasih Atas Partisipasinya
           </h1>
 
           {/* Underline subtle light bar */}
@@ -150,68 +115,19 @@ export default function HeroSection({ onStartRegistration }) {
           UNIVERSITAS GUNADARMA
         </motion.p>
 
-        {/* 6. TEMA NATAL */}
-        <motion.div
+        {/* 6. Next year */}
+        <motion.p
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: 1.4,
-            delay: 3.4,
+            delay: 2.6,
             ease: [0.16, 1, 0.3, 1],
           }}
-          className="mt-5 sm:mt-7 lg:[@media(max-height:920px)]:mt-4 max-w-xl mx-auto px-4"
+          className="mt-7 sm:mt-10 px-4 text-2xl sm:text-3xl md:text-4xl font-['Cormorant_Garamond'] italic font-semibold tracking-wide text-gold-gradient text-gold-glow leading-tight"
         >
-          <p className="text-2xl sm:text-3xl md:text-4xl font-['Cormorant_Garamond'] italic font-semibold tracking-wide text-gold-gradient text-gold-glow leading-tight">
-            &ldquo;{EVENT.theme}&rdquo;
-          </p>
-          <p className="text-[11px] sm:text-xs text-gray-300/90 font-light mt-2 leading-relaxed">
-            &ldquo;{EVENT.verse}&rdquo; — <span className="text-gold-gradient font-semibold">{EVENT.verseRef}</span>
-          </p>
-        </motion.div>
-
-        {/* 7. CTA BUTTON: "MULAI REGISTRASI" */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{
-            duration: 1.2,
-            delay: 3.9,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="mt-7 sm:mt-10 lg:[@media(max-height:920px)]:mt-6 flex flex-col sm:flex-row items-center justify-center gap-4 w-full px-4"
-        >
-          <button
-            onClick={handleStartRegistration}
-            type="button"
-            className="gold-btn group w-full max-w-xs sm:max-w-none sm:w-auto px-7 sm:px-11 py-3.5 sm:py-4.5 rounded-full font-sans font-semibold text-neutral-950 text-xs sm:text-base tracking-widest uppercase cursor-pointer flex items-center justify-center gap-2.5 sm:gap-3 shadow-[0_0_30px_rgba(255,239,210,0.45)] hover:shadow-[0_0_50px_rgba(255,239,210,0.8)]"
-          >
-            <span>MULAI REGISTRASI</span>
-            <span className="w-2 h-2 rounded-full bg-amber-950/70 group-hover:scale-150 transition-transform shrink-0" />
-          </button>
-        </motion.div>
-
-        {/* Quick Event Metadata */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 4.2 }}
-          className="mt-6 sm:mt-7 lg:[@media(max-height:920px)]:mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-8 text-[11px] sm:text-xs text-gray-400/90 tracking-wider font-light px-2"
-        >
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-amber-300/80 shrink-0" />
-            <span>{EVENT.date}</span>
-          </div>
-          <div className="hidden sm:inline w-1 h-1 rounded-full bg-amber-400/40" />
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-amber-300/80 shrink-0" />
-            <span>{EVENT.time}</span>
-          </div>
-          <div className="hidden sm:inline w-1 h-1 rounded-full bg-amber-400/40" />
-          <div className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-amber-300/80 shrink-0" />
-            <span>{EVENT.venue}</span>
-          </div>
-        </motion.div>
+          Coming Soon Christmas 2027
+        </motion.p>
       </div>
     </section>
   );

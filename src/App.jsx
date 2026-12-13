@@ -109,7 +109,7 @@ export default function App() {
               className="w-full transform-gpu"
               style={{ willChange: "transform, opacity" }}
             >
-              <HeroSection onStartRegistration={() => navigateTo("registration")} />
+              <HeroSection />
             </motion.div>
           )}
 
